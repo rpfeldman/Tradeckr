@@ -6,7 +6,7 @@ on:
 
 env:
   PROJECT_PATH: GENAP_MAUI/GENAP_MAUI.csproj   
-  DOTNET_VERSION: 10.0.x
+  DOTNET_VERSION: 10.0.4xx
 
 jobs:
   build-and-upload:
@@ -26,8 +26,8 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      - name: Restore workloads
-        run: dotnet workload restore ${{ env.PROJECT_PATH }}
+      - name: Install MAUI workloads
+        run: dotnet workload install maui-android maui-ios maui-maccatalyst --version 10.0.404
 
       - name: Import signing certificate
         uses: apple-actions/import-codesign-certs@v3
