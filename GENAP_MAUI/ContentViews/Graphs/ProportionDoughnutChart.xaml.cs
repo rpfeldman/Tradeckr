@@ -80,6 +80,7 @@ public partial class ProportionDoughnutChart : ContentView
 
     public ISeries[] DoughnutSeries { get; private set; }
     public string CenterText { get; private set; } = string.Empty;
+    public IReadOnlyList<LegendItem> LegendItems { get; private set; } = [];
 
     public ProportionDoughnutChart()
     {
@@ -115,6 +116,7 @@ public partial class ProportionDoughnutChart : ContentView
 
             DoughnutSeries = [];
             CenterText = string.Empty;
+            LegendItems = [];
             NotifyAll();
             return;
         }
@@ -137,13 +139,16 @@ public partial class ProportionDoughnutChart : ContentView
         var labelColor = ResolveLabelColor(IsDarkTheme());
 
         var series = new List<ISeries>();
+        var legend = new List<LegendItem>();
         foreach (var group in grouped)
         {
             var color = ResolveColor(group.Name, colorMap);
             series.Add(CreatePieSlice(group.Name, group.Total, totalSum, color, labelColor));
+            legend.Add(new LegendItem(group.Name, ToMauiColor(color)));
         }
 
         DoughnutSeries = series.ToArray();
+        LegendItems = legend;
         CenterText = $"Total\n{totalSum.ToString("N0", CultureInfo.CurrentCulture)}$";
 
         NotifyAll();
@@ -161,6 +166,7 @@ public partial class ProportionDoughnutChart : ContentView
     {
         OnPropertyChanged(nameof(DoughnutSeries));
         OnPropertyChanged(nameof(CenterText));
+        OnPropertyChanged(nameof(LegendItems));
     }
 
     private static Dictionary<string, SKColor> BuildColorMap(ObservableCollection<CategoryDto> categories)
@@ -259,6 +265,9 @@ public partial class ProportionDoughnutChart : ContentView
 
         return isDark ? SKColors.White : SKColor.Parse("#1F2937");
     }
+
+    private static Color ToMauiColor(SKColor c) => Color.FromRgba(c.Red, c.Green, c.Blue, c.Alpha);
+
     private static readonly SKTypeface LabelTypeface = SKTypeface.FromFamilyName(
         null,
         SKFontStyleWeight.SemiBold,
@@ -301,3 +310,5 @@ public partial class ProportionDoughnutChart : ContentView
         OnPropertyChanged(nameof(DoughnutSeries));
     }
 }
+
+public sealed record LegendItem(string Name, Color Color);
