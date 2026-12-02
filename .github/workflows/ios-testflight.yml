@@ -26,6 +26,11 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
+      - name: Pin .NET SDK to 10.0.4xx
+        run: |
+          dotnet new globaljson --sdk-version 10.0.400 --roll-forward latestPatch --force
+          dotnet --version
+
       - name: Install MAUI workloads
         run: dotnet workload install maui-android maui-ios maui-maccatalyst --version 10.0.404
 
