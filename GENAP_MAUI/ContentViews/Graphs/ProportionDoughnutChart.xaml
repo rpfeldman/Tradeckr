@@ -44,11 +44,14 @@
             <BindableLayout.ItemTemplate>
                 <DataTemplate x:DataType="graphs:LegendItem">
                     <HorizontalStackLayout Spacing="6" Margin="10,4">
-                        <BoxView Color="{Binding Color}"
-                                 WidthRequest="12"
-                                 HeightRequest="12"
-                                 CornerRadius="6"
-                                 VerticalOptions="Center" />
+                        <Border BackgroundColor="{Binding Color}"
+                                StrokeShape="Ellipse"
+                                StrokeThickness="0"
+                                Stroke="Transparent"
+                                Padding="0"
+                                WidthRequest="12"
+                                HeightRequest="12"
+                                VerticalOptions="Center" />
                         <Label Text="{Binding Name}"
                                FontSize="14"
                                VerticalOptions="Center"
