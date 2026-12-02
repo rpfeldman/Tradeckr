@@ -3,13 +3,20 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Maui;assembly=LiveChartsCore.SkiaSharpView.Maui"
              xmlns:strings="clr-namespace:GENAP_MAUI.Resources.Strings"
+             xmlns:graphs="clr-namespace:GENAP_MAUI.ContentViews.Graphs"
              x:Class="GENAP_MAUI.ContentViews.Graphs.ProportionDoughnutChart"
              x:Name="Root">
 
     <VerticalStackLayout Spacing="8">
         <Label x:Name="TitleLabel" Style="{StaticResource ChartTitle}" IsVisible="False" />
 
-        <Grid HeightRequest="340">
+        <Grid HeightRequest="300">
+            <lvc:PieChart
+                IsVisible="{Binding HasData, Source={x:Reference Root}}"
+                Series="{Binding DoughnutSeries, Source={x:Reference Root}}"
+                LegendPosition="Hidden"
+                BackgroundColor="Transparent" />
+
             <Label IsVisible="{Binding HasData, Source={x:Reference Root}}"
                    Text="{Binding CenterText, Source={x:Reference Root}}"
                    HorizontalOptions="Center"
@@ -18,14 +25,7 @@
                    FontSize="16"
                    FontAttributes="Bold"
                    TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
-                   Margin="0,0,0,30"
                    InputTransparent="True" />
-
-            <lvc:PieChart
-                IsVisible="{Binding HasData, Source={x:Reference Root}}"
-                Series="{Binding DoughnutSeries, Source={x:Reference Root}}"
-                LegendPosition="Bottom"
-                BackgroundColor="Transparent" />
 
             <Label IsVisible="{Binding IsEmpty, Source={x:Reference Root}}"
                    Text="{x:Static strings:AppResources.EmptyDoughnutChart_Label}"
@@ -35,6 +35,28 @@
                    FontSize="14"
                    TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
         </Grid>
+
+        <FlexLayout IsVisible="{Binding HasData, Source={x:Reference Root}}"
+                    BindableLayout.ItemsSource="{Binding LegendItems, Source={x:Reference Root}}"
+                    Wrap="Wrap"
+                    JustifyContent="Center"
+                    AlignItems="Center">
+            <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="graphs:LegendItem">
+                    <HorizontalStackLayout Spacing="6" Margin="10,4">
+                        <BoxView Color="{Binding Color}"
+                                 WidthRequest="12"
+                                 HeightRequest="12"
+                                 CornerRadius="6"
+                                 VerticalOptions="Center" />
+                        <Label Text="{Binding Name}"
+                               FontSize="14"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                    </HorizontalStackLayout>
+                </DataTemplate>
+            </BindableLayout.ItemTemplate>
+        </FlexLayout>
     </VerticalStackLayout>
 
 </ContentView>
