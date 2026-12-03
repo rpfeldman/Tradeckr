@@ -630,7 +630,7 @@ dotnet build GENAP_MAUI.csproj -t:Run -f net10.0-android
 ```
 
 > [!NOTE]
-> Building for iOS requires a Mac. If you don't have one, you can rent a cloud Mac or build it with **GitHub Actions** using a macOS runner, which is the approach I'm setting up for Tradeckr.
+> Building for iOS requires a Mac. If you don't have one, you can rent a cloud Mac or build it with **GitHub Actions** using a macOS runner, which is the approach I'm using for Tradeckr.
 
 ---
 
