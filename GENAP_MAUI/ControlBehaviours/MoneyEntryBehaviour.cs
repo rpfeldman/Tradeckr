@@ -1,4 +1,5 @@
 ﻿
+using GENAP_MAUI.InnerComponents;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -9,6 +10,8 @@ namespace GENAP_MAUI.ControlBehaviours
     public sealed class MoneyEntryBehaviour : Behavior<Entry>
     {
         private bool IsFormatting = false;
+        private readonly CultureInfo Culture = CultureInfo.CurrentCulture;
+        private readonly char DecimalSeparator = CultureInfo.CurrentCulture.NumberFormat.CurrencyDecimalSeparator[0];
 
         protected override void OnAttachedTo(Entry bindable)
         {
@@ -17,7 +20,7 @@ namespace GENAP_MAUI.ControlBehaviours
             bindable.TextChanged += Entry_TextChanged;
 
             // fucking hate samsung keyboard that doesn't recognise ',' as a valid decimal separator
-            if (DeviceInfo.Manufacturer.Equals("Samsung", StringComparison.OrdinalIgnoreCase) && CultureInfo.CurrentCulture.NumberFormat.CurrencyDecimalSeparator[0] == ',')
+            if (DeviceInfo.Manufacturer.Equals("Samsung", StringComparison.OrdinalIgnoreCase) && DecimalSeparator == ',')
             {
                 bindable.Keyboard = Keyboard.Telephone;
             }
@@ -34,16 +37,14 @@ namespace GENAP_MAUI.ControlBehaviours
             if (IsFormatting) { return; }
 
             var entry = (Entry)sender!;
-            var culture = CultureInfo.CurrentCulture;
-            var decimalSeparator = culture.NumberFormat.CurrencyDecimalSeparator[0];
             
-            if (string.IsNullOrWhiteSpace(e.NewTextValue) || e.NewTextValue.Length <= 3 || e.NewTextValue[^1] == decimalSeparator) { return; } // cases in which formatting is not necessary
+            if (string.IsNullOrWhiteSpace(e.NewTextValue) || e.NewTextValue[^1] == DecimalSeparator) { return; } // cases in which formatting is not necessary
 
             IsFormatting = true;
 
             if (!decimal.TryParse(entry.Text, out decimal value))
             {
-                entry.Text = string.Empty;
+                entry.Text = entry.Text[..^1];
                 IsFormatting = false;
 
                 return;
@@ -51,7 +52,7 @@ namespace GENAP_MAUI.ControlBehaviours
 
             entry.Dispatcher.Dispatch(() =>
             {
-                entry.Text = value % 1 != 0 ? value.ToString("N2", culture) : value.ToString("N0", culture);
+                entry.Text = value % 1 == 0 ? value.ToString("N0", Culture) : (value * 10) % 1 == 0 ? value.ToString("N1", Culture) : value.ToString("N2", Culture); 
                 IsFormatting = false;
             });
         }
